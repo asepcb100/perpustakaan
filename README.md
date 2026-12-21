@@ -1,58 +1,254 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# 📚 LiterasiDigital
+### Sistem Informasi Perpustakaan & Manajemen Inventaris Buku Sekolah
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  **Kelola Koleksi Buku. Pantau Inventaris. Bangun Ekosistem Literasi Digital.**
 </p>
 
-## About Laravel
+<p align="center">
+  <img src="https://img.shields.io/badge/Laravel-Framework-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" />
+  <img src="https://img.shields.io/badge/PHP-Backend-777BB4?style=for-the-badge&logo=php&logoColor=white" />
+  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" />
+  <img src="https://img.shields.io/badge/Status-Development-0D9488?style=for-the-badge" />
+</p>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Overview
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**LiterasiDigital** adalah sistem informasi perpustakaan sekolah yang dirancang untuk membantu sekolah mengelola seluruh koleksi buku secara terintegrasi, terstruktur, dan terdokumentasi.
 
-## Learning Laravel
+Sistem ini tidak hanya berfokus pada layanan peminjaman dan pengembalian buku, tetapi juga memberikan perhatian khusus pada pengelolaan aset buku sekolah, mulai dari proses pengadaan, penerimaan, pencatatan inventaris, distribusi, pemantauan kondisi, hingga stock opname.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Setiap eksemplar buku dapat memiliki identitas inventaris tersendiri yang dilengkapi nomor inventaris dan QR Code sehingga memudahkan proses identifikasi dan pelacakan.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## ✨ Key Features
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 📖 Book Management
+- Pengelolaan katalog dan master data buku.
+- Klasifikasi dan kategori buku.
+- Informasi penulis, penerbit, dan tahun terbit.
+- Pengelolaan jumlah koleksi buku.
 
-## Agentic Development
+### 🏷️ Book Inventory Management
+- Pencatatan inventaris setiap eksemplar buku.
+- Nomor inventaris unik.
+- QR Code untuk identifikasi buku.
+- Pencatatan lokasi dan rak penyimpanan.
+- Pemantauan kondisi buku.
+- Riwayat perubahan dan perpindahan inventaris.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 📦 Procurement & Acquisition
+- Pencatatan pengadaan buku.
+- Dokumentasi sumber pengadaan.
+- Pencatatan tahun anggaran.
+- Pendataan buku yang berasal dari Dana BOS.
+- Riwayat penerimaan buku.
+
+### 🔄 Circulation Management
+- Pengelolaan peminjaman dan pengembalian.
+- Riwayat transaksi sirkulasi.
+- Pemantauan status buku.
+
+### 👥 Membership Management
+- Pengelolaan data anggota perpustakaan.
+- Persetujuan keanggotaan.
+- Pengelolaan status anggota.
+
+### 📊 Stock Opname
+- Pemeriksaan fisik koleksi buku.
+- Pencocokan data sistem dengan kondisi aktual.
+- Identifikasi buku hilang, rusak, atau tidak ditemukan.
+- Dokumentasi hasil pemeriksaan inventaris.
+
+### 📈 Reporting & Monitoring
+- Laporan koleksi buku.
+- Laporan inventaris.
+- Laporan pengadaan.
+- Monitoring kondisi buku.
+- Riwayat aktivitas pengelolaan.
+
+## 🎯 System Objectives
+
+LiterasiDigital dikembangkan untuk membantu sekolah:
+
+1. Memiliki database seluruh koleksi buku sekolah.
+2. Mengetahui jumlah dan lokasi setiap eksemplar buku.
+3. Menelusuri sumber dan tahun pengadaan buku.
+4. Mempermudah identifikasi menggunakan QR Code.
+5. Meminimalkan kehilangan data inventaris.
+6. Mempermudah pelaksanaan stock opname.
+7. Meningkatkan transparansi pengelolaan aset buku sekolah.
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Laravel | Backend Framework |
+| PHP | Server-side Programming |
+| MySQL | Relational Database |
+| Vite | Frontend Build Tool |
+| Tailwind CSS | UI Styling |
+| JavaScript | Frontend Interaction |
+
+*Stack dapat disesuaikan dengan implementasi aktual repository.*
+
+## 🚀 Installation
+
+### Requirements
+
+- PHP
+- Composer
+- MySQL / MariaDB
+- Node.js & NPM
+- Git
+
+### 1. Clone Repository
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/asepcb100/perpustakaan.git
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+```bash
+cd perpustakaan
+```
 
-## Contributing
+### 2. Install Dependencies
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+```
 
-## Code of Conduct
+```bash
+npm install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 3. Environment Configuration
 
-## Security Vulnerabilities
+```bash
+cp .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Sesuaikan konfigurasi database pada file `.env`.
 
-## License
+```env
+APP_NAME=LiterasiDigital
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=perpustakaan
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 4. Generate Application Key
+
+```bash
+php artisan key:generate
+```
+
+### 5. Run Database Migration
+
+```bash
+php artisan migrate
+```
+
+### 6. Build Frontend Assets
+
+```bash
+npm run build
+```
+
+Untuk development:
+
+```bash
+npm run dev
+```
+
+### 7. Run Application
+
+```bash
+php artisan serve
+```
+
+Akses aplikasi melalui:
+
+```text
+http://127.0.0.1:8000
+```
+
+## 📂 Project Structure
+
+```text
+app/
+├── Http/
+├── Models/
+└── Providers/
+
+database/
+├── migrations/
+├── seeders/
+└── factories/
+
+resources/
+├── css/
+├── js/
+└── views/
+
+routes/
+├── web.php
+└── console.php
+
+public/
+storage/
+tests/
+```
+
+## 🔐 User Access
+
+Sistem dirancang dengan pembagian akses operasional:
+
+| Role | Responsibility |
+|---|---|
+| Admin Inventaris | Pengelolaan data dan inventaris buku sekolah |
+| Petugas Perpustakaan | Operasional layanan dan pengelolaan perpustakaan |
+
+## 🗺️ Development Roadmap
+
+- [x] Core Laravel application
+- [x] Book management foundation
+- [x] Member management foundation
+- [x] Reading history
+- [x] Site visit recording
+- [x] Book import
+- [x] Stocktake foundation
+- [ ] Enhanced QR Code inventory
+- [ ] Advanced inventory tracking
+- [ ] Comprehensive reporting
+- [ ] Inventory analytics dashboard
+
+## 🔒 Security
+
+- Environment configuration melalui `.env`.
+- Authentication dan authorization.
+- Validasi input.
+- Pengelolaan hak akses pengguna.
+- Pencatatan aktivitas sistem.
+
+## 👨‍💻 Developer
+
+**Developed by Baraka IT Digital**
+
+Building practical digital solutions for education and business.
+
+---
+
+<p align="center">
+  **LiterasiDigital**
+  <br />
+  <i>Digitalize Library. Organize Knowledge. Empower Education.</i>
+</p>
