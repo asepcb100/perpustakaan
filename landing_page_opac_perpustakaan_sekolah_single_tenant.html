@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Perpustakaan — SMP Negeri 1 Cirebon</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        sibi: {
+                            blue: '#1E56A0',
+                            dark: '#163172',
+                            light: '#F4F9FD',
+                            card: '#EBF4FB',
+                            red: '#C81E1E',
+                            grayBadge: '#5A6778',
+                            orange: '#F97316'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased selection:bg-sibi-blue selection:text-white"
+      x-data="librarySibiApp()">
+
+    <!-- ===================================================================== -->
+    <!-- 1. TOP NAVIGATION BAR (Gaya Bersih SIBI Kemendikdasmen)               -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                
+                <!-- Kiri: Logo Identitas Sekolah + Teks Dua Baris khas SIBI -->
+                <a href="#" class="flex items-center gap-3 group shrink-0">
+                    <!-- Ikon / Logo Sekolah -->
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2B70C9] to-[#17468A] flex items-center justify-center text-white shadow-sm group-hover:scale-105 transition-transform">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                        </svg>
+                    </div>
+                    <div class="leading-tight">
+                        <span class="block text-[13px] font-normal text-slate-600">Sistem Informasi</span>
+                        <span class="block text-[15px] font-bold text-slate-900 tracking-tight" x-text="'Perpustakaan ' + school.short_name"></span>
+                    </div>
+                </a>
+
+                <!-- Tengah-Kanan: Menu Navigasi Bersih & Tombol "Masuk" -->
+                <div class="hidden lg:flex items-center gap-6 text-[14px]">
+                    <a href="#" @click="resetFilters()" class="font-semibold text-slate-900 hover:text-sibi-blue transition">Beranda</a>
+                    <a href="#katalog-terbaru" class="font-medium text-slate-600 hover:text-sibi-blue transition">Katalog Terbaru</a>
+                    
+                    <!-- Dropdown Kategori Buku -->
+                    <div class="relative" @mouseenter="catDropdown = true" @mouseleave="catDropdown = false">
+                        <button @click="catDropdown = !catDropdown" class="flex items-center gap-1 font-medium text-slate-600 hover:text-sibi-blue transition py-2">
+                            <span>Kategori Buku</span>
+                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+                        <div x-show="catDropdown" x-cloak x-transition
+                             class="absolute left-0 mt-0 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+                            <button @click="selectCategory('all'); catDropdown = false" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sibi-light hover:text-sibi-blue">Semua Kategori</button>
+                            <button @click="selectCategory('Buku Paket BOS'); catDropdown = false" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sibi-light hover:text-sibi-blue">Buku Teks Pelajaran (BOS)</button>
+                            <button @click="selectCategory('Fiksi & Sastra'); catDropdown = false" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sibi-light hover:text-sibi-blue">Buku Fiksi & Sastra</button>
+                            <button @click="selectCategory('Sains & Pengetahuan'); catDropdown = false" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sibi-light hover:text-sibi-blue">Sains & Pengetahuan Umum</button>
+                            <button @click="selectCategory('Referensi'); catDropdown = false" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sibi-light hover:text-sibi-blue">Koleksi Referensi (Kamus)</button>
+                        </div>
+                    </div>
+
+                    <a href="/absen" @click.prevent="showToast('Membuka Layar Kiosk Absensi Mandiri (/absen) — Tap RFID atau Scan Barcode/QR Kartu.')"
+                       class="font-medium text-slate-600 hover:text-sibi-blue transition">Absen Kiosk</a>
+
+                    <a href="#profil-sekolah" class="font-medium text-slate-600 hover:text-sibi-blue transition">Profil Sekolah</a>
+
+                    <!-- Dropdown Buku Bacaan Lainnya -->
+                    <div class="relative" @mouseenter="otherDropdown = true" @mouseleave="otherDropdown = false">
+                        <button @click="otherDropdown = !otherDropdown" class="flex items-center gap-1 font-medium text-slate-600 hover:text-sibi-blue transition py-2">
+                            <span>Buku Bacaan Lainnya</span>
+                            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                            </svg>
+                        </button>
+                        <div x-show="otherDropdown" x-cloak x-transition
+                             class="absolute right-0 mt-0 w-60 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50">
+                            <button @click="filterFormat = 'digital'; otherDropdown = false; scrollToCatalog()" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sibi-light hover:text-sibi-blue flex items-center justify-between">
+                                <span>Buku Digital & Audio SIBI</span>
+                                <span class="text-[10px] font-bold text-rose-600">Baru</span>
+                            </button>
+                            <button @click="openQrSimulator(); otherDropdown = false" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 hover:bg-sibi-light hover:text-sibi-blue">
+                                Simulasi Scan QR Buku (/c/token)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kotak Berborder Tipis "Masuk" persis seperti gambar referensi -->
+                    <a href="/login" @click.prevent="showToast('Mengarahkan ke Halaman Login Petugas & Admin (/login — Laravel Breeze).')"
+                       class="ml-2 px-4 py-2 rounded-md border border-slate-400 text-[13px] font-medium text-slate-800 hover:border-sibi-blue hover:text-sibi-blue hover:bg-sibi-light transition">
+                        Masuk
+                    </a>
+                </div>
+
+                <!-- Tombol Hamburger Mobile -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path x-show="!mobileMenuOpen" stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                        <path x-show="mobileMenuOpen" x-cloak stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Menu Mobile -->
+        <div x-show="mobileMenuOpen" x-cloak x-transition class="lg:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-2 shadow-md">
+            <a href="#" @click="resetFilters(); mobileMenuOpen = false" class="block py-2 text-sm font-semibold text-slate-900">Beranda</a>
+            <a href="#katalog-terbaru" @click="mobileMenuOpen = false" class="block py-2 text-sm text-slate-600">Katalog Terbaru</a>
+            <a href="#katalog-terbaru" @click="filterFormat = 'digital'; mobileMenuOpen = false" class="block py-2 text-sm text-slate-600">Buku Digital & Audio SIBI</a>
+            <a href="/absen" @click.prevent="showToast('Membuka Layar Kiosk Absensi (/absen)'); mobileMenuOpen = false" class="block py-2 text-sm text-slate-600">Absen Kiosk</a>
+            <a href="#profil-sekolah" @click="mobileMenuOpen = false" class="block py-2 text-sm text-slate-600">Profil Sekolah</a>
+            <div class="pt-3 border-t border-slate-100">
+                <a href="/login" @click.prevent="showToast('Membuka Halaman Login Petugas (/login)'); mobileMenuOpen = false"
+                   class="block w-full text-center py-2.5 rounded-md border border-slate-400 text-sm font-medium text-slate-800 hover:bg-sibi-light">
+                    Masuk (Petugas / Admin)
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. HERO / SEARCH BAR RINGKAS & BERSIH (#F4F9FD)                       -->
+    <!-- ===================================================================== -->
+    <section class="bg-[#F4F9FD] border-b border-slate-200/70 py-8 sm:py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-4xl mx-auto">
+                <!-- Info Singkat Status Layanan Hari Ini -->
+                <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-600 mb-4">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 font-medium text-emerald-700">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        Perpustakaan Buka (07.00 – 15.00 WIB)
+                    </span>
+                    <span class="text-slate-400 hidden sm:inline">•</span>
+                    <span class="text-slate-500" x-text="'NPSN: ' + school.npsn + ' • Cek ketersediaan buku tanpa login'"></span>
+                </div>
+
+                <!-- Kotak Pencarian Lebar di Tengah -->
+                <div class="bg-white p-2 rounded-xl shadow-sm border border-slate-200/90 flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                            </svg>
+                        </div>
+                        <input type="text"
+                               x-model="searchQuery"
+                               placeholder="Cari judul buku, penulis, ISBN, atau kelas..."
+                               class="w-full pl-10 pr-8 py-2.5 rounded-lg text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+                        <button x-show="searchQuery.length > 0" @click="searchQuery = ''" x-cloak
+                                class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <select x-model="selectedLevel"
+                                class="py-2.5 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:border-sibi-blue">
+                            <option value="all">Semua Jenjang</option>
+                            <option value="SD/MI">SD/MI</option>
+                            <option value="SMP/MTs">SMP/MTs</option>
+                            <option value="SMA/SMK">SMA/SMK</option>
+                            <option value="Umum">Bacaan Umum</option>
+                        </select>
+
+                        <a href="#katalog-terbaru"
+                           class="px-5 py-2.5 rounded-lg bg-sibi-blue hover:bg-sibi-dark text-white text-xs sm:text-sm font-semibold transition shrink-0">
+                            Cari Buku
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Filter Cepat Pil di Bawah Search Bar -->
+                <div class="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs">
+                    <button @click="filterFormat = 'all'"
+                            :class="filterFormat === 'all' ? 'bg-sibi-blue text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'"
+                            class="px-3 py-1 rounded-full font-medium transition">
+                        Semua Koleksi
+                    </button>
+                    <button @click="filterFormat = 'cetak'"
+                            :class="filterFormat === 'cetak' ? 'bg-sibi-blue text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'"
+                            class="px-3 py-1 rounded-full font-medium transition">
+                        Buku Cetak (Rak Fisik)
+                    </button>
+                    <button @click="filterFormat = 'digital'"
+                            :class="filterFormat === 'digital' ? 'bg-sibi-red text-white' : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300'"
+                            class="px-3 py-1 rounded-full font-medium transition">
+                        PDF & Audio SIBI
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. SECTION "BUKU TERPOPULER" (Persis Gaya Visual Portal SIBI)         -->
+    <!-- ===================================================================== -->
+    <section class="py-12 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header Section -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-9">
+            <div>
+                <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">Buku terpopuler</h2>
+                <p class="text-sm text-slate-500 mt-1">Jelajahi buku populer dari koleksi perpustakaan sekolah</p>
+            </div>
+            <div>
+                <a href="#katalog-terbaru" @click="resetFilters()"
+                   class="inline-block px-4 py-2 rounded-md border border-slate-300 bg-white text-xs sm:text-[13px] font-medium text-slate-800 hover:border-sibi-blue hover:text-sibi-blue transition">
+                    Lihat Semua Buku
+                </a>
+            </div>
+        </div>
+
+        <!-- Grid 4 Kolom Tanpa Kotak Kartu Luar Berat (Clean SIBI Style) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-10">
+            <template x-for="book in popularBooks" :key="book.id">
+                <article @click="openBookModal(book)" class="group cursor-pointer flex flex-col">
+                    
+                    <!-- Area Sampul Buku dengan Lengkung Dekoratif Lembut di Belakang (Persis Gambar Referensi) -->
+                    <div class="relative flex justify-center items-end pt-2 pb-1 mb-3.5">
+                        <!-- Bentuk Setengah Lingkaran Pastel di Belakang Sampul -->
+                        <div class="absolute bottom-0 w-44 h-28 rounded-t-full transition-transform duration-300 group-hover:scale-105"
+                             :class="book.backdrop_color"></div>
+                        
+                        <!-- Gambar Sampul Tegak -->
+                        <div class="relative w-40 sm:w-44 aspect-[3/4] rounded-md overflow-hidden shadow-[0_6px_18px_rgba(15,23,42,0.14)] group-hover:shadow-[0_12px_24px_rgba(15,23,42,0.22)] group-hover:-translate-y-1 transition-all duration-300 bg-slate-100">
+                            <img :src="book.cover_url"
+                                 :alt="book.title"
+                                 onerror="this.src='https://placehold.co/300x400/e2e8f0/475569?text=Sampul+Buku'"
+                                 class="w-full h-full object-cover">
+                        </div>
+                    </div>
+
+                    <!-- Baris Badge Pil Kecil di Bawah Sampul (Merah Marun + Abu-abu Tua persis SIBI) -->
+                    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                        <!-- Badge Merah (Format / Status Ketersediaan) -->
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide text-white uppercase"
+                              :class="book.format === 'cetak' ? (book.available_copies > 0 ? 'bg-[#C81E1E]' : 'bg-slate-500') : 'bg-[#C81E1E]'"
+                              x-text="book.format === 'cetak' ? (book.available_copies > 0 ? 'TERSEDIA (' + book.available_copies + ')' : 'DIPINJAM') : (book.format === 'campuran' ? 'PDF • AUDIO' : book.format.toUpperCase())">
+                        </span>
+
+                        <!-- Badge Abu-abu Tua (Jenjang / Kode Rak) -->
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-white bg-[#5A6778]"
+                              x-text="book.level_badge">
+                        </span>
+                    </div>
+
+                    <!-- Judul Buku Tebal (Maksimal 2 Baris) -->
+                    <h3 class="text-[15px] font-semibold text-slate-900 group-hover:text-sibi-blue transition line-clamp-2 leading-snug"
+                        x-text="book.title"></h3>
+
+                    <!-- Penulis & Penerbit (1 Baris Terpotong Rapi) -->
+                    <p class="mt-1.5 text-xs text-slate-500 truncate"
+                       x-text="'Penulis: ' + book.author"></p>
+                    <p class="mt-0.5 text-xs text-slate-400 truncate"
+                       x-text="book.publisher"></p>
+                </article>
+            </template>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. SECTION "KATALOG TERBARU & KOLEKSI SEKOLAH" (Filterable)           -->
+    <!-- ===================================================================== -->
+    <section id="katalog-terbaru" class="py-12 sm:py-14 bg-slate-50/70 border-t border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-9">
+                <div>
+                    <h2 class="text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight">Katalog Terbaru & Koleksi Rak</h2>
+                    <p class="text-sm text-slate-500 mt-1">
+                        Menampilkan <strong class="text-slate-800" x-text="filteredBooks.length"></strong> judul koleksi buku cetak BOS & digital SIBI
+                    </p>
+                </div>
+
+                <!-- Filter Kategori Ringkas -->
+                <div class="flex items-center gap-2">
+                    <select x-model="selectedCategory"
+                            class="px-3.5 py-2 rounded-md border border-slate-300 bg-white text-xs sm:text-[13px] font-medium text-slate-700 focus:outline-none focus:border-sibi-blue">
+                        <option value="all">Semua Kategori</option>
+                        <option value="Buku Paket BOS">Buku Paket BOS</option>
+                        <option value="Fiksi & Sastra">Fiksi & Sastra</option>
+                        <option value="Sains & Pengetahuan">Sains & Pengetahuan</option>
+                        <option value="Referensi">Referensi</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div x-show="filteredBooks.length === 0" x-cloak class="bg-white rounded-xl border border-slate-200 p-10 text-center">
+                <p class="text-base font-semibold text-slate-800">Tidak ada buku yang sesuai dengan pencarian Anda.</p>
+                <p class="text-xs text-slate-500 mt-1">Coba kata kunci lain atau atur ulang filter pencarian.</p>
+                <button @click="resetFilters()" class="mt-4 px-4 py-2 rounded-md bg-sibi-blue text-white text-xs font-semibold hover:bg-sibi-dark transition">
+                    Reset Filter
+                </button>
+            </div>
+
+            <!-- Grid 4 Kolom Katalog Lengkap -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-7 gap-y-10">
+                <template x-for="book in filteredBooks" :key="book.id">
+                    <article @click="openBookModal(book)" class="group cursor-pointer flex flex-col">
+                        
+                        <!-- Sampul Tegak Bersih -->
+                        <div class="relative flex justify-center items-end pt-2 pb-1 mb-3.5">
+                            <div class="absolute bottom-0 w-44 h-28 rounded-t-full transition-transform duration-300 group-hover:scale-105"
+                                 :class="book.backdrop_color"></div>
+                            <div class="relative w-40 sm:w-44 aspect-[3/4] rounded-md overflow-hidden shadow-[0_6px_18px_rgba(15,23,42,0.14)] group-hover:shadow-[0_12px_24px_rgba(15,23,42,0.22)] group-hover:-translate-y-1 transition-all duration-300 bg-slate-100">
+                                <img :src="book.cover_url"
+                                     :alt="book.title"
+                                     onerror="this.src='https://placehold.co/300x400/e2e8f0/475569?text=Sampul+Buku'"
+                                     class="w-full h-full object-cover">
+                            </div>
+                        </div>
+
+                        <!-- Badge Pil Merah & Abu-abu Tua -->
+                        <div class="flex flex-wrap items-center gap-1.5 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold tracking-wide text-white uppercase"
+                                  :class="book.format === 'cetak' ? (book.available_copies > 0 ? 'bg-[#C81E1E]' : 'bg-slate-500') : 'bg-[#C81E1E]'"
+                                  x-text="book.format === 'cetak' ? (book.is_reference ? 'REFERENSI' : (book.available_copies > 0 ? 'TERSEDIA (' + book.available_copies + ')' : 'DIPINJAM')) : (book.format === 'campuran' ? 'PDF • AUDIO' : book.format.toUpperCase())">
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold text-white bg-[#5A6778]"
+                                  x-text="book.level_badge">
+                            </span>
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium text-slate-600 bg-slate-200/80"
+                                  x-text="book.shelf_code">
+                            </span>
+                        </div>
+
+                        <!-- Judul -->
+                        <h3 class="text-[15px] font-semibold text-slate-900 group-hover:text-sibi-blue transition line-clamp-2 leading-snug"
+                            x-text="book.title"></h3>
+
+                        <!-- Penulis & Penerbit -->
+                        <p class="mt-1.5 text-xs text-slate-500 truncate"
+                           x-text="'Penulis: ' + book.author"></p>
+                        <p class="mt-0.5 text-xs text-slate-400 truncate"
+                           x-text="book.publisher"></p>
+                    </article>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. FOOTER IDENTITAS RESMI SEKOLAH (Dari tabel school_profile)         -->
+    <!-- ===================================================================== -->
+    <footer id="profil-sekolah" class="bg-white border-t border-slate-200 pt-12 pb-8 text-slate-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-200/80">
+                
+                <!-- Kolom 1 & 2: Identitas Sekolah -->
+                <div class="lg:col-span-2">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="w-9 h-9 rounded-lg bg-sibi-blue text-white flex items-center justify-center">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 text-base" x-text="school.name"></h4>
+                            <p class="text-xs text-slate-500" x-text="'NPSN: ' + school.npsn + ' • Jenjang ' + school.level"></p>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-md"
+                       x-text="school.address + ', Kel. ' + school.village + ', Kec. ' + school.district + ', ' + school.city + ' ' + school.postal_code"></p>
+                    <p class="mt-2 text-xs text-slate-500">
+                        Telp: <span class="text-slate-700 font-medium" x-text="school.phone"></span> • Email: <span class="text-slate-700 font-medium" x-text="school.email"></span>
+                    </p>
+                </div>
+
+                <!-- Kolom 3: Kepala Sekolah & Kepala Perpustakaan -->
+                <div>
+                    <h5 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Struktur Pengelola</h5>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <p class="text-slate-400">Kepala Sekolah</p>
+                            <p class="font-semibold text-slate-800 mt-0.5" x-text="school.headmaster_name"></p>
+                            <p class="text-slate-400" x-text="'NIP. ' + school.headmaster_nip"></p>
+                        </div>
+                        <div>
+                            <p class="text-slate-400">Kepala Perpustakaan</p>
+                            <p class="font-semibold text-slate-800 mt-0.5" x-text="school.librarian_name"></p>
+                            <p class="text-slate-400" x-text="'NIP. ' + school.librarian_nip"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom 4: Jam Layanan & Akses -->
+                <div>
+                    <h5 class="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">Layanan Perpustakaan</h5>
+                    <ul class="space-y-2 text-xs text-slate-600">
+                        <li>Senin – Kamis: <strong class="text-slate-800">07.00 – 15.00 WIB</strong></li>
+                        <li>Jumat: <strong class="text-slate-800">07.00 – 11.30 WIB</strong></li>
+                        <li>Sabtu & Minggu: <span class="text-rose-600 font-medium">Tutup</span></li>
+                        <li class="pt-2">
+                            <a href="/absen" @click.prevent="showToast('Membuka Layar Kiosk Absensi (/absen)')" class="text-sibi-blue hover:underline font-medium">Layar Kiosk Absensi Kartu &rarr;</a>
+                        </li>
+                        <li>
+                            <a href="/login" @click.prevent="showToast('Membuka Halaman Login Petugas (/login)')" class="text-sibi-blue hover:underline font-medium">Masuk Petugas / Admin &rarr;</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+                <p>&copy; 2026 Sistem Informasi Perpustakaan <span x-text="school.name"></span>.</p>
+                <p>Mendukung Katalog Buku Kurikulum Merdeka (SIBI) & Inventarisasi Dana BOS</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- 6. MODAL DETAIL BUKU (Persis Gaya Halaman Detail SIBI di Gambar 1)    -->
+    <!-- ===================================================================== -->
+    <div x-show="selectedBook !== null" x-cloak
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+         @keydown.escape.window="selectedBook = null">
+        
+        <div x-show="selectedBook !== null"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             @click.away="selectedBook = null"
+             class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+            
+            <template x-if="selectedBook">
+                <div>
+                    <!-- Top Bar Modal -->
+                    <div class="px-6 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <span>Beranda</span>
+                            <span>/</span>
+                            <span>Katalog</span>
+                            <span x-show="isQrScanView" class="ml-2 px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">
+                                Scan QR: /c/<span x-text="selectedBook.sample_qr"></span>
+                            </span>
+                        </div>
+                        <button @click="selectedBook = null" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Banner Atas Biru Lembut persis Halaman Detail SIBI -->
+                    <div class="bg-[#EBF4FB] p-6 sm:p-8 relative overflow-hidden">
+                        <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 items-center sm:items-start relative z-10">
+                            <!-- Sampul Buku di Kiri -->
+                            <div class="w-40 sm:w-44 aspect-[3/4] rounded-lg overflow-hidden shadow-lg bg-white shrink-0 border border-slate-200/80">
+                                <img :src="selectedBook.cover_url"
+                                     :alt="selectedBook.title"
+                                     onerror="this.src='https://placehold.co/300x400/e2e8f0/475569?text=Sampul+Buku'"
+                                     class="w-full h-full object-cover">
+                            </div>
+
+                            <!-- Info Judul & Tombol Aksi Utama di Kanan -->
+                            <div class="flex-1 text-center sm:text-left">
+                                <!-- Pill Outline Hijau/Biru di Atas Judul persis SIBI -->
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-medium border border-emerald-600 text-emerald-700 bg-white/80 mb-3"
+                                      x-text="selectedBook.format === 'cetak' ? 'Buku Cetak Perpustakaan' : (selectedBook.format === 'campuran' ? 'Buku Audio & PDF' : 'Buku Digital PDF')">
+                                </span>
+
+                                <h3 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug"
+                                    x-text="selectedBook.title + (selectedBook.edition ? ' (' + selectedBook.edition + ')' : '')"></h3>
+
+                                <!-- Baris Tombol Aksi Utama (Oranye + Outline Biru persis SIBI) -->
+                                <div class="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-3">
+                                    <template x-if="selectedBook.format === 'audio' || selectedBook.format === 'campuran'">
+                                        <button @click="showToast('Memutar Buku Audio SIBI dari tautan file_url...')"
+                                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-[#F97316] hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                            <span>Putar Audio</span>
+                                        </button>
+                                    </template>
+
+                                    <template x-if="selectedBook.format === 'pdf' || selectedBook.format === 'campuran'">
+                                        <button @click="showToast('Mengunduh berkas PDF SIBI dari tautan file_url...')"
+                                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-sibi-blue bg-white hover:bg-sibi-light text-sibi-blue text-xs sm:text-sm font-semibold transition">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+                                            <span>Unduh PDF</span>
+                                        </button>
+                                    </template>
+
+                                    <template x-if="selectedBook.total_copies > 0">
+                                        <div class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800">
+                                            <span class="w-2.5 h-2.5 rounded-full" :class="selectedBook.available_copies > 0 ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                                            <span x-text="selectedBook.available_copies > 0 ? 'Tersedia ' + selectedBook.available_copies + ' dari ' + selectedBook.total_copies + ' eksemplar di ' + selectedBook.shelf_code : 'Semua eksemplar sedang dipinjam'"></span>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <p class="mt-4 text-xs text-slate-600 leading-relaxed" x-text="selectedBook.description"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bagian DETAIL BUKU (Grid 5 Kolom Persis Gambar Referensi SIBI) -->
+                    <div class="p-6 sm:p-8 max-h-[45vh] overflow-y-auto">
+                        <div class="flex items-center gap-3 mb-5">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">DETAIL BUKU</span>
+                            <div class="h-px bg-slate-200 flex-1"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-5 text-xs">
+                            <div>
+                                <p class="font-bold text-slate-800 mb-1">Penerbit</p>
+                                <p class="text-slate-600 leading-relaxed" x-text="selectedBook.publisher"></p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 mb-1">ISBN</p>
+                                <p class="text-slate-600 font-mono" x-text="selectedBook.isbn || '-'"></p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 mb-1">Edisi</p>
+                                <p class="text-slate-600" x-text="selectedBook.year + (selectedBook.edition ? ' (' + selectedBook.edition + ')' : '')"></p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 mb-1">Penulis</p>
+                                <p class="text-slate-600 leading-relaxed" x-text="selectedBook.author"></p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-slate-800 mb-1">Lokasi Rak</p>
+                                <p class="text-sibi-blue font-semibold" x-text="selectedBook.shelf_code"></p>
+                                <p class="text-[11px] text-slate-400 mt-0.5" x-text="selectedBook.level_badge"></p>
+                            </div>
+                        </div>
+
+                        <!-- Tabel Status Eksemplar Fisik (Tanpa Nama Peminjam & Harga BOS) -->
+                        <div x-show="selectedBook.copies && selectedBook.copies.length > 0" class="mt-7 pt-5 border-t border-slate-100">
+                            <div class="flex items-center justify-between mb-2.5">
+                                <span class="text-xs font-bold text-slate-800">Daftar Eksemplar Fisik</span>
+                                <span class="text-[11px] text-slate-400">Privasi peminjam & data dana BOS dilindungi</span>
+                            </div>
+                            <div class="overflow-x-auto rounded-lg border border-slate-200">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                                        <tr>
+                                            <th class="py-2 px-3">Kode Barcode</th>
+                                            <th class="py-2 px-3">Rak</th>
+                                            <th class="py-2 px-3">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-100">
+                                        <template x-for="copy in selectedBook.copies" :key="copy.barcode">
+                                            <tr>
+                                                <td class="py-2 px-3 font-mono text-slate-800" x-text="copy.barcode"></td>
+                                                <td class="py-2 px-3 text-slate-600" x-text="selectedBook.shelf_code"></td>
+                                                <td class="py-2 px-3">
+                                                    <span x-show="copy.status === 'Tersedia'" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Tersedia</span>
+                                                    <span x-show="copy.status === 'Dipinjam'" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700">Dipinjam</span>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div x-show="toastMessage !== ''" x-cloak
+         x-transition
+         class="fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-xs flex items-center gap-2.5">
+        <span class="w-2 h-2 rounded-full bg-sibi-orange shrink-0"></span>
+        <span x-text="toastMessage"></span>
+    </div>
+
+    <!-- Alpine.js Data & Logic -->
+    <script>
+        function librarySibiApp() {
+            return {
+                mobileMenuOpen: false,
+                catDropdown: false,
+                otherDropdown: false,
+                searchQuery: '',
+                selectedCategory: 'all',
+                selectedLevel: 'all',
+                filterFormat: 'all',
+                selectedBook: null,
+                isQrScanView: false,
+                toastMessage: '',
+                toastTimeout: null,
+
+                // Data dari tabel school_profile
+                school: {
+                    npsn: '20222178',
+                    name: 'SMP Negeri 1 Cirebon',
+                    short_name: 'SMPN 1 Cirebon',
+                    level: 'SMP',
+                    address: 'Jl. Siliwangi No. 125',
+                    village: 'Kebonbaru',
+                    district: 'Kejaksan',
+                    city: 'Kota Cirebon',
+                    postal_code: '45124',
+                    phone: '(0231) 202456',
+                    email: 'perpustakaan@smpn1cirebon.sch.id',
+                    headmaster_name: 'Drs. H. Ahmad Hidayat, M.Pd.',
+                    headmaster_nip: '19680512 199412 1 002',
+                    librarian_name: 'Siti Nurhaliza, S.I.Pust.',
+                    librarian_nip: '19890315 201503 2 004'
+                },
+
+                // Koleksi Buku (Meniru tampilan & data buku pemerintah SIBI + buku cetak sekolah)
+                books: [
+                    {
+                        id: '9c8f1a2b-1001-4d3e-8a1b-000000000001',
+                        isbn: '978-602-244-821-1',
+                        title: 'Matematika untuk SD/MI Kelas II',
+                        edition: 'Kurikulum Merdeka',
+                        author: 'Dara Retno, Wulan Rasfaniwaty',
+                        publisher: 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi',
+                        year: 2022,
+                        category: 'Buku Paket BOS',
+                        level_badge: 'SD/MI',
+                        format: 'pdf',
+                        shelf_code: 'Rak R-A1',
+                        is_reference: false,
+                        is_popular: true,
+                        total_copies: 0,
+                        available_copies: 0,
+                        sample_qr: 'qr_mtk_sd2_01',
+                        backdrop_color: 'bg-[#DCE8F2]',
+                        description: 'Buku teks pelajaran Matematika untuk peserta didik kelas II SD/MI yang disusun berdasarkan Kurikulum Merdeka.',
+                        cover_url: 'https://placehold.co/320x430/65a30d/ffffff?text=Matematika%0ASD%2FMI+Kelas+II%0AKemendikbud',
+                        copies: []
+                    },
+                    {
+                        id: '9c8f1a2b-1002-4d3e-8a1b-000000000002',
+                        isbn: '978-602-244-885-3',
+                        title: 'English for Nusantara untuk SMP/MTs Kelas VII',
+                        edition: 'Kurikulum Merdeka',
+                        author: 'Ika Lestari Damayanti, Iyen Nurlaelawati, Yusnita Febrianti',
+                        publisher: 'Pusat Perbukuan',
+                        year: 2022,
+                        category: 'Buku Paket BOS',
+                        level_badge: 'SMP/MTs',
+                        format: 'campuran',
+                        shelf_code: 'Rak R-A2',
+                        is_reference: false,
+                        is_popular: true,
+                        total_copies: 40,
+                        available_copies: 14,
+                        sample_qr: 'qr_eng_smp7_01',
+                        backdrop_color: 'bg-[#F3E5D8]',
+                        description: 'Buku bahasa Inggris utama untuk siswa SMP/MTs Kelas VII yang tersedia dalam koleksi cetak BOS dan format digital SIBI.',
+                        cover_url: 'https://placehold.co/320x430/15803d/ffffff?text=English%0Afor+Nusantara%0ASMP%2FMTs+Kelas+VII',
+                        copies: [
+                            { barcode: 'BK-000102-01', status: 'Tersedia' },
+                            { barcode: 'BK-000102-02', status: 'Dipinjam' },
+                            { barcode: 'BK-000102-03', status: 'Tersedia' }
+                        ]
+                    },
+                    {
+                        id: '9c8f1a2b-1003-4d3e-8a1b-000000000003',
+                        isbn: '978-602-244-912-6',
+                        title: 'Matematika untuk SD/MI Kelas V',
+                        edition: 'Kurikulum Merdeka',
+                        author: 'Meita Fitrianawati, Ika Surtiani, Afit Istiandaru',
+                        publisher: 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi',
+                        year: 2022,
+                        category: 'Buku Paket BOS',
+                        level_badge: 'SD/MI',
+                        format: 'pdf',
+                        shelf_code: 'Rak R-A1',
+                        is_reference: false,
+                        is_popular: true,
+                        total_copies: 0,
+                        available_copies: 0,
+                        sample_qr: 'qr_mtk_sd5_01',
+                        backdrop_color: 'bg-[#EDE3DF]',
+                        description: 'Buku panduan belajar Matematika untuk kelas V SD/MI dengan pendekatan eksplorasi kontekstual.',
+                        cover_url: 'https://placehold.co/320x430/0284c7/ffffff?text=Matematika%0ASD%2FMI+Kelas+V%0AKemendikbud',
+                        copies: []
+                    },
+                    {
+                        id: '9c8f1a2b-1004-4d3e-8a1b-000000000004',
+                        isbn: '978-623-118-445-0',
+                        title: 'Ilmu Pengetahuan Alam dan Sosial untuk SD/MI Kelas IV',
+                        edition: 'Edisi Revisi',
+                        author: 'Amalia Fitri, Aldilla Kusumawardhani, Kristianti Fatimah, Nur Ilmi Setianingsih, Kinkin Karimah Nursyabani, Anggayudha Ananda Rasa',
+                        publisher: 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi',
+                        year: 2023,
+                        category: 'Buku Paket BOS',
+                        level_badge: 'SD/MI',
+                        format: 'campuran',
+                        shelf_code: 'Rak R-A1',
+                        is_reference: false,
+                        is_popular: true,
+                        total_copies: 20,
+                        available_copies: 18,
+                        sample_qr: 'qr_ipas_sd4_01',
+                        backdrop_color: 'bg-[#D6E8EC]',
+                        description: 'Buku siswa Ilmu Pengetahuan Alam dan Sosial (IPAS) Edisi Revisi lengkap dengan narasi audio dan berkas PDF resmi SIBI.',
+                        cover_url: 'https://placehold.co/320x430/0d9488/ffffff?text=IPAS+Kelas+IV%0A(Edisi+Revisi)%0ASIBI+2023',
+                        copies: [
+                            { barcode: 'BK-000104-01', status: 'Tersedia' },
+                            { barcode: 'BK-000104-02', status: 'Tersedia' },
+                            { barcode: 'BK-000104-03', status: 'Dipinjam' }
+                        ]
+                    },
+                    {
+                        id: '9c8f1a2b-1005-4d3e-8a1b-000000000005',
+                        isbn: '978-602-244-798-6',
+                        title: 'Matematika untuk SMP/MTs Kelas VII',
+                        edition: 'Kurikulum Merdeka',
+                        author: 'Dicky Susanto, Savitri Sihombing, Ambarsari Kusuma Wardani',
+                        publisher: 'Pusat Perbukuan',
+                        year: 2022,
+                        category: 'Buku Paket BOS',
+                        level_badge: 'SMP/MTs',
+                        format: 'cetak',
+                        shelf_code: 'Rak R-A3',
+                        is_reference: false,
+                        is_popular: false,
+                        total_copies: 45,
+                        available_copies: 12,
+                        sample_qr: 'qr_mtk_smp7_01',
+                        backdrop_color: 'bg-[#DCE8F2]',
+                        description: 'Buku paket utama Matematika siswa SMP/MTs Kelas VII dari pengadaan Dana BOS Reguler.',
+                        cover_url: 'https://placehold.co/320x430/1d4ed8/ffffff?text=Matematika%0ASMP%2FMTs+Kelas+VII',
+                        copies: [
+                            { barcode: 'BK-000201-01', status: 'Tersedia' },
+                            { barcode: 'BK-000201-02', status: 'Dipinjam' }
+                        ]
+                    },
+                    {
+                        id: '9c8f1a2b-1006-4d3e-8a1b-000000000006',
+                        isbn: '978-979-3062-79-2',
+                        title: 'Laskar Pelangi',
+                        edition: 'Cetakan Ke-34',
+                        author: 'Andrea Hirata',
+                        publisher: 'Bentang Pustaka',
+                        year: 2019,
+                        category: 'Fiksi & Sastra',
+                        level_badge: 'Umum',
+                        format: 'cetak',
+                        shelf_code: 'Rak R-B2',
+                        is_reference: false,
+                        is_popular: false,
+                        total_copies: 5,
+                        available_copies: 3,
+                        sample_qr: 'qr_laskar_01',
+                        backdrop_color: 'bg-[#F3E5D8]',
+                        description: 'Novel fiksi inspiratif karya Andrea Hirata tentang perjuangan pendidikan anak-anak di Belitung.',
+                        cover_url: 'https://placehold.co/320x430/b45309/ffffff?text=Laskar+Pelangi%0AAndrea+Hirata',
+                        copies: [
+                            { barcode: 'BK-000301-01', status: 'Tersedia' },
+                            { barcode: 'BK-000301-02', status: 'Dipinjam' }
+                        ]
+                    },
+                    {
+                        id: '9c8f1a2b-1007-4d3e-8a1b-000000000007',
+                        isbn: '978-602-433-120-7',
+                        title: 'Kamus Besar Bahasa Indonesia (KBBI) Edisi Kelima',
+                        edition: 'Edisi V',
+                        author: 'Badan Pengembangan dan Pembinaan Bahasa',
+                        publisher: 'Balai Pustaka',
+                        year: 2021,
+                        category: 'Referensi',
+                        level_badge: 'Umum',
+                        format: 'cetak',
+                        shelf_code: 'Rak R-REF',
+                        is_reference: true,
+                        is_popular: false,
+                        total_copies: 4,
+                        available_copies: 4,
+                        sample_qr: 'qr_kbbi_01',
+                        backdrop_color: 'bg-[#EDE3DF]',
+                        description: 'Koleksi rujukan utama bahasa Indonesia. Hanya untuk dibaca di ruang perpustakaan (tidak dipinjam pulang).',
+                        cover_url: 'https://placehold.co/320x430/7f1d1d/ffffff?text=KBBI+Edisi+V%0AReferensi',
+                        copies: [
+                            { barcode: 'BK-000401-01', status: 'Tersedia' }
+                        ]
+                    },
+                    {
+                        id: '9c8f1a2b-1008-4d3e-8a1b-000000000008',
+                        isbn: '978-623-118-512-9',
+                        title: 'Informatika untuk SMP Kelas VIII',
+                        edition: 'Edisi Revisi',
+                        author: 'Vania Natali, Maresha Caroline Wijanto',
+                        publisher: 'Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi',
+                        year: 2023,
+                        category: 'Buku Paket BOS',
+                        level_badge: 'SMP/MTs',
+                        format: 'campuran',
+                        shelf_code: 'Rak R-A4',
+                        is_reference: false,
+                        is_popular: false,
+                        total_copies: 35,
+                        available_copies: 28,
+                        sample_qr: 'qr_inf_smp8_01',
+                        backdrop_color: 'bg-[#D6E8EC]',
+                        description: 'Buku paket Informatika Kurikulum Merdeka untuk kelas VIII SMP/MTs (tersedia versi cetak dan digital SIBI).',
+                        cover_url: 'https://placehold.co/320x430/1e40af/ffffff?text=Informatika%0ASMP+Kelas+VIII',
+                        copies: [
+                            { barcode: 'BK-000501-01', status: 'Tersedia' }
+                        ]
+                    }
+                ],
+
+                get popularBooks() {
+                    return this.books.filter(b => b.is_popular);
+                },
+
+                get filteredBooks() {
+                    return this.books.filter(book => {
+                        const q = this.searchQuery.toLowerCase().trim();
+                        const matchQuery = !q ||
+                            book.title.toLowerCase().includes(q) ||
+                            book.author.toLowerCase().includes(q) ||
+                            (book.isbn && book.isbn.toLowerCase().includes(q)) ||
+                            book.level_badge.toLowerCase().includes(q);
+
+                        const matchCategory = this.selectedCategory === 'all' || book.category === this.selectedCategory;
+                        const matchLevel = this.selectedLevel === 'all' || book.level_badge === this.selectedLevel;
+
+                        const matchFormat = this.filterFormat === 'all' ||
+                            (this.filterFormat === 'cetak' && (book.format === 'cetak' || book.format === 'campuran')) ||
+                            (this.filterFormat === 'digital' && (book.format === 'pdf' || book.format === 'audio' || book.format === 'campuran'));
+
+                        return matchQuery && matchCategory && matchLevel && matchFormat;
+                    });
+                },
+
+                selectCategory(cat) {
+                    this.selectedCategory = cat;
+                    this.scrollToCatalog();
+                },
+
+                scrollToCatalog() {
+                    const el = document.getElementById('katalog-terbaru');
+                    if (el) el.scrollIntoView({ behavior: 'smooth' });
+                },
+
+                resetFilters() {
+                    this.searchQuery = '';
+                    this.selectedCategory = 'all';
+                    this.selectedLevel = 'all';
+                    this.filterFormat = 'all';
+                },
+
+                openBookModal(book) {
+                    this.isQrScanView = false;
+                    this.selectedBook = book;
+                },
+
+                openQrSimulator() {
+                    this.isQrScanView = true;
+                    this.selectedBook = this.books[3]; // IPAS Kelas IV (Edisi Revisi)
+                },
+
+                showToast(msg) {
+                    this.toastMessage = msg;
+                    clearTimeout(this.toastTimeout);
+                    this.toastTimeout = setTimeout(() => {
+                        this.toastMessage = '';
+                    }, 4000);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
